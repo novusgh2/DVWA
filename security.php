@@ -2,6 +2,7 @@
 
 define( 'DVWA_WEB_PAGE_TO_ROOT', '' );
 require_once DVWA_WEB_PAGE_TO_ROOT . 'dvwa/includes/dvwaPage.inc.php';
+require_once DVWA_WEB_PAGE_TO_ROOT . 'dvwa/includes/pendoTrack.inc.php';
 
 dvwaPageStartup( array( 'authenticated') );
 
@@ -30,7 +31,13 @@ if( isset( $_POST['seclev_submit'] ) ) {
 			break;
 	}
 
+	$previousLevel = dvwaSecurityLevelGet();
 	dvwaSecurityLevelSet( $securityLevel );
+	pendoTrackEvent( 'security_level_changed', dvwaCurrentUser(), 'dvwa', array(
+		'security_level' => $securityLevel,
+		'previous_level' => $previousLevel,
+		'username'       => dvwaCurrentUser()
+	) );
 	dvwaMessagePush( "Security level set to {$securityLevel}" );
 	dvwa_start_session();
 	dvwaPageReload();

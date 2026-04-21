@@ -1,5 +1,7 @@
 <?php
 
+require_once DVWA_WEB_PAGE_TO_ROOT . 'dvwa/includes/pendoTrack.inc.php';
+
 if( isset( $_GET[ 'Login' ] ) ) {
 	// Get username
 	$user = $_GET[ 'username' ];
@@ -17,11 +19,25 @@ if( isset( $_GET[ 'Login' ] ) ) {
 		$row    = mysqli_fetch_assoc( $result );
 		$avatar = $row["avatar"];
 
+		pendoTrackEvent( 'brute_force_login_attempted', dvwaCurrentUser(), 'dvwa', array(
+			'username'        => $user,
+			'login_success'   => true,
+			'security_level'  => dvwaSecurityLevelGet(),
+			'avatar_returned' => !empty( $avatar )
+		) );
+
 		// Login successful
 		$html .= "<p>Welcome to the password protected area {$user}</p>";
 		$html .= "<img src=\"{$avatar}\" />";
 	}
 	else {
+		pendoTrackEvent( 'brute_force_login_attempted', dvwaCurrentUser(), 'dvwa', array(
+			'username'        => $user,
+			'login_success'   => false,
+			'security_level'  => dvwaSecurityLevelGet(),
+			'avatar_returned' => false
+		) );
+
 		// Login failed
 		$html .= "<pre><br />Username and/or password incorrect.</pre>";
 	}

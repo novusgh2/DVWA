@@ -1,5 +1,7 @@
 <?php
 
+require_once DVWA_WEB_PAGE_TO_ROOT . 'dvwa/includes/pendoTrack.inc.php';
+
 if( isset( $_POST[ 'Change' ] ) && ( $_POST[ 'step' ] == '1' ) ) {
 	// Hide the CAPTCHA form
 	$hide_form = true;
@@ -59,6 +61,14 @@ if( isset( $_POST[ 'Change' ] ) && ( $_POST[ 'step' ] == '2' ) ) {
 		// Update database
 		$insert = "UPDATE `users` SET password = '$pass_new' WHERE user = '" . dvwaCurrentUser() . "';";
 		$result = mysqli_query($GLOBALS["___mysqli_ston"],  $insert ) or die( '<pre>' . ((is_object($GLOBALS["___mysqli_ston"])) ? mysqli_error($GLOBALS["___mysqli_ston"]) : (($___mysqli_res = mysqli_connect_error()) ? $___mysqli_res : false)) . '</pre>' );
+
+		pendoTrackEvent( 'captcha_password_changed', dvwaCurrentUser(), 'dvwa', array(
+			'captcha_passed'    => true,
+			'passwords_matched' => true,
+			'security_level'    => dvwaSecurityLevelGet(),
+			'current_user'      => dvwaCurrentUser(),
+			'step_completed'    => 2
+		) );
 
 		// Feedback for the end user
 		$html .= "<pre>Password Changed.</pre>";

@@ -2,6 +2,7 @@
 
 define( 'DVWA_WEB_PAGE_TO_ROOT', '../../' );
 require_once DVWA_WEB_PAGE_TO_ROOT . 'dvwa/includes/dvwaPage.inc.php';
+require_once DVWA_WEB_PAGE_TO_ROOT . 'dvwa/includes/pendoTrack.inc.php';
 
 dvwaPageStartup( array( 'authenticated' ) );
 
@@ -16,6 +17,10 @@ dvwaDatabaseConnect();
 if (array_key_exists ("btnClear", $_POST)) {
 	$query  = "TRUNCATE guestbook;";
 	$result = mysqli_query($GLOBALS["___mysqli_ston"],  $query ) or die( '<pre>' . ((is_object($GLOBALS["___mysqli_ston"])) ? mysqli_error($GLOBALS["___mysqli_ston"]) : (($___mysqli_res = mysqli_connect_error()) ? $___mysqli_res : false)) . '</pre>' );
+	pendoTrackEvent( 'guestbook_cleared', dvwaCurrentUser(), 'dvwa', array(
+		'security_level' => dvwaSecurityLevelGet(),
+		'username'       => dvwaCurrentUser()
+	) );
 }
 
 $vulnerabilityFile = '';

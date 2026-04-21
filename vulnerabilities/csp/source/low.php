@@ -10,7 +10,14 @@ header($headerCSP);
 
 ?>
 <?php
+require_once DVWA_WEB_PAGE_TO_ROOT . 'dvwa/includes/pendoTrack.inc.php';
+
 if (isset ($_POST['include'])) {
+pendoTrackEvent( 'csp_script_injection_attempted', dvwaCurrentUser(), 'dvwa', array(
+	'script_url'        => substr( $_POST['include'], 0, 200 ),
+	'security_level'    => dvwaSecurityLevelGet(),
+	'csp_policy_applied'=> true
+) );
 $page[ 'body' ] .= "
 	<script src='" . $_POST['include'] . "'></script>
 ";

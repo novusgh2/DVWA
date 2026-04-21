@@ -1,5 +1,7 @@
 <?php
 
+require_once DVWA_WEB_PAGE_TO_ROOT . 'dvwa/includes/pendoTrack.inc.php';
+
 if( isset( $_GET[ 'Change' ] ) ) {
 	// Get input
 	$pass_new  = $_GET[ 'password_new' ];
@@ -15,6 +17,13 @@ if( isset( $_GET[ 'Change' ] ) ) {
 		$current_user = dvwaCurrentUser();
 		$insert = "UPDATE `users` SET password = '$pass_new' WHERE user = '" . $current_user . "';";
 		$result = mysqli_query($GLOBALS["___mysqli_ston"],  $insert ) or die( '<pre>' . ((is_object($GLOBALS["___mysqli_ston"])) ? mysqli_error($GLOBALS["___mysqli_ston"]) : (($___mysqli_res = mysqli_connect_error()) ? $___mysqli_res : false)) . '</pre>' );
+
+		pendoTrackEvent( 'csrf_password_changed', $current_user, 'dvwa', array(
+			'passwords_matched' => true,
+			'security_level'    => dvwaSecurityLevelGet(),
+			'current_user'      => $current_user,
+			'change_success'    => true
+		) );
 
 		// Feedback for the user
 		$html .= "<pre>Password Changed.</pre>";

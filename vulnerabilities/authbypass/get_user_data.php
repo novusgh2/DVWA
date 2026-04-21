@@ -1,6 +1,7 @@
 <?php
 define( 'DVWA_WEB_PAGE_TO_ROOT', '../../' );
 require_once DVWA_WEB_PAGE_TO_ROOT . 'dvwa/includes/dvwaPage.inc.php';
+require_once DVWA_WEB_PAGE_TO_ROOT . 'dvwa/includes/pendoTrack.inc.php';
 
 dvwaDatabaseConnect();
 
@@ -36,6 +37,13 @@ while ($row = mysqli_fetch_row($result) ) {
 				);
 	$users[] = $user;
 }
+
+pendoTrackEvent( 'user_data_retrieved', dvwaCurrentUser(), 'dvwa', array(
+	'users_returned_count' => count( $users ),
+	'security_level'       => dvwaSecurityLevelGet(),
+	'requesting_user'      => dvwaCurrentUser(),
+	'access_denied'        => false
+) );
 
 print json_encode ($users);
 exit;
