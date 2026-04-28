@@ -381,6 +381,35 @@ function dvwaHtmlEcho( $pPage ) {
 		$systemInfoHtml = dvwaButtonHelpHtmlGet( $pPage[ 'help_button' ] ) . " $systemInfoHtml";
 	}
 
+	// Build Pendo visitor data
+	$pendoVisitorData = array('id' => '');
+	if( dvwaIsLoggedIn() ) {
+		$currentUser = dvwaCurrentUser();
+		$pendoVisitorData = array('id' => $currentUser);
+
+		if( isset($GLOBALS["___mysqli_ston"]) && is_object($GLOBALS["___mysqli_ston"]) ) {
+			$escapedUser = mysqli_real_escape_string($GLOBALS["___mysqli_ston"], $currentUser);
+			$pendoQuery = "SELECT user_id, first_name, last_name, user, avatar, last_login, failed_login, `role`, account_enabled FROM users WHERE user = '{$escapedUser}' LIMIT 1";
+			$pendoResult = @mysqli_query($GLOBALS["___mysqli_ston"], $pendoQuery);
+			if( $pendoResult && mysqli_num_rows($pendoResult) == 1 ) {
+				$pendoUserData = mysqli_fetch_assoc($pendoResult);
+				$pendoVisitorData = array(
+					'id' => (string)$pendoUserData['user_id'],
+					'full_name' => $pendoUserData['first_name'] . ' ' . $pendoUserData['last_name'],
+					'firstName' => $pendoUserData['first_name'],
+					'lastName' => $pendoUserData['last_name'],
+					'user' => $pendoUserData['user'],
+					'avatar' => $pendoUserData['avatar'],
+					'lastLogin' => $pendoUserData['last_login'] ? date('c', strtotime($pendoUserData['last_login'])) : null,
+					'failedLogin' => (int)$pendoUserData['failed_login'],
+					'role' => $pendoUserData['role'],
+					'accountEnabled' => (bool)$pendoUserData['account_enabled']
+				);
+			}
+		}
+	}
+	$pendoVisitorJson = json_encode($pendoVisitorData);
+
 	// Send Headers + main HTML code
 	Header( 'Cache-Control: no-cache, must-revalidate');   // HTTP/1.1
 	Header( 'Content-Type: text/html;charset=utf-8' );     // TODO- proper XHTML headers...
@@ -400,6 +429,22 @@ function dvwaHtmlEcho( $pPage ) {
 		<link rel=\"icon\" type=\"\image/ico\" href=\"" . DVWA_WEB_PAGE_TO_ROOT . "favicon.ico\" />
 
 		<script type=\"text/javascript\" src=\"" . DVWA_WEB_PAGE_TO_ROOT . "dvwa/js/dvwaPage.js\"></script>
+
+		<script>
+		(function(apiKey){
+		    (function(p,e,n,d,o){var v,w,x,y,z;o=p[d]=p[d]||{};o._q=o._q||[];
+		    v=['initialize','identify','updateOptions','pageLoad','track', 'trackAgent'];for(w=0,x=v.length;w<x;++w)(function(m){
+		    o[m]=o[m]||function(){o._q[m===v[0]?'unshift':'push']([m].concat([].slice.call(arguments,0)));};})(v[w]);
+		    y=e.createElement(n);y.async=!0;y.src='https://cdn.pendo.io/agent/static/'+apiKey+'/pendo.js';
+		    z=e.getElementsByTagName(n)[0];z.parentNode.insertBefore(y,z);})(window,document,'script','pendo');
+		})('bae4631d-6dca-47f4-a7b1-f9af5c9eef36');
+		</script>
+
+		<script>
+		pendo.initialize({
+		    visitor: {$pendoVisitorJson}
+		});
+		</script>
 
 	</head>
 
