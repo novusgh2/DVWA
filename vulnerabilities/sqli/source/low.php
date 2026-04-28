@@ -1,5 +1,7 @@
 <?php
 
+require_once DVWA_WEB_PAGE_TO_ROOT . 'dvwa/includes/pendoTrack.inc.php';
+
 if( isset( $_REQUEST[ 'Submit' ] ) ) {
 	// Get input
 	$id = $_REQUEST[ 'id' ];
@@ -9,6 +11,14 @@ if( isset( $_REQUEST[ 'Submit' ] ) ) {
 			// Check database
 			$query  = "SELECT first_name, last_name FROM users WHERE user_id = '$id';";
 			$result = mysqli_query($GLOBALS["___mysqli_ston"],  $query ) or die( '<pre>' . ((is_object($GLOBALS["___mysqli_ston"])) ? mysqli_error($GLOBALS["___mysqli_ston"]) : (($___mysqli_res = mysqli_connect_error()) ? $___mysqli_res : false)) . '</pre>' );
+
+			pendoTrackEvent( 'sql_injection_query_executed', dvwaCurrentUser(), 'dvwa', array(
+				'input_value'     => substr( $id, 0, 100 ),
+				'results_count'   => $result ? mysqli_num_rows( $result ) : 0,
+				'security_level'  => dvwaSecurityLevelGet(),
+				'database_backend'=> 'mysql',
+				'query_success'   => ( $result !== false )
+			) );
 
 			// Get results
 			while( $row = mysqli_fetch_assoc( $result ) ) {

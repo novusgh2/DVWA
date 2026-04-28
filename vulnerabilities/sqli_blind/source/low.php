@@ -1,5 +1,7 @@
 <?php
 
+require_once DVWA_WEB_PAGE_TO_ROOT . 'dvwa/includes/pendoTrack.inc.php';
+
 if( isset( $_GET[ 'Submit' ] ) ) {
 	// Get input
 	$id = $_GET[ 'id' ];
@@ -40,6 +42,13 @@ if( isset( $_GET[ 'Submit' ] ) ) {
 
 			break;
 	}
+
+	pendoTrackEvent( 'blind_sql_injection_query_executed', dvwaCurrentUser(), 'dvwa', array(
+		'input_value'        => substr( $id, 0, 100 ),
+		'user_exists'        => $exists,
+		'security_level'     => dvwaSecurityLevelGet(),
+		'http_response_code' => $exists ? 200 : 404
+	) );
 
 	if ($exists) {
 		// Feedback for end user

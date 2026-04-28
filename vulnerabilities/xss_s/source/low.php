@@ -1,5 +1,7 @@
 <?php
 
+require_once DVWA_WEB_PAGE_TO_ROOT . 'dvwa/includes/pendoTrack.inc.php';
+
 if( isset( $_POST[ 'btnSign' ] ) ) {
 	// Get input
 	$message = trim( $_POST[ 'mtxMessage' ] );
@@ -15,6 +17,13 @@ if( isset( $_POST[ 'btnSign' ] ) ) {
 	// Update database
 	$query  = "INSERT INTO guestbook ( comment, name ) VALUES ( '$message', '$name' );";
 	$result = mysqli_query($GLOBALS["___mysqli_ston"],  $query ) or die( '<pre>' . ((is_object($GLOBALS["___mysqli_ston"])) ? mysqli_error($GLOBALS["___mysqli_ston"]) : (($___mysqli_res = mysqli_connect_error()) ? $___mysqli_res : false)) . '</pre>' );
+
+	pendoTrackEvent( 'guestbook_entry_submitted', dvwaCurrentUser(), 'dvwa', array(
+		'name_length'          => strlen( $name ),
+		'message_length'       => strlen( $message ),
+		'contains_script_tags' => ( stripos( $_POST[ 'mtxMessage' ], '<script' ) !== false || stripos( $_POST[ 'txtName' ], '<script' ) !== false ),
+		'security_level'       => dvwaSecurityLevelGet()
+	) );
 
 	//mysql_close();
 }

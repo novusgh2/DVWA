@@ -2,6 +2,7 @@
 
 define( 'DVWA_WEB_PAGE_TO_ROOT', '../../' );
 require_once DVWA_WEB_PAGE_TO_ROOT . 'dvwa/includes/dvwaPage.inc.php';
+require_once DVWA_WEB_PAGE_TO_ROOT . 'dvwa/includes/pendoTrack.inc.php';
 
 dvwaPageStartup( array( 'authenticated' ) );
 
@@ -67,6 +68,28 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
 		} else {
 			$message = "<p>You got the phrase wrong.</p>";
 		}
+
+		$token_valid = false;
+		$challenge_success = false;
+		if ( $phrase == "success" ) {
+			if ( dvwaSecurityLevelGet() == 'low' && $token == md5( str_rot13( "success" ) ) ) {
+				$token_valid = true;
+				$challenge_success = true;
+			} elseif ( dvwaSecurityLevelGet() == 'medium' && $token == strrev( "XXsuccessXX" ) ) {
+				$token_valid = true;
+				$challenge_success = true;
+			} elseif ( dvwaSecurityLevelGet() == 'high' && $token == hash( "sha256", hash( "sha256", "XX" . strrev( "success" ) ) . "ZZ" ) ) {
+				$token_valid = true;
+				$challenge_success = true;
+			}
+		}
+
+		pendoTrackEvent( 'javascript_challenge_submitted', dvwaCurrentUser(), 'dvwa', array(
+			'phrase_submitted'  => substr( $phrase, 0, 50 ),
+			'token_valid'       => $token_valid,
+			'challenge_success' => $challenge_success,
+			'security_level'    => dvwaSecurityLevelGet()
+		) );
 	} else {
 		$message = "<p>Missing phrase or token.</p>";
 	}

@@ -1,6 +1,7 @@
 <?php
 define( 'DVWA_WEB_PAGE_TO_ROOT', '../../' );
 require_once DVWA_WEB_PAGE_TO_ROOT . 'dvwa/includes/dvwaPage.inc.php';
+require_once DVWA_WEB_PAGE_TO_ROOT . 'dvwa/includes/pendoTrack.inc.php';
 
 dvwaDatabaseConnect();
 
@@ -46,6 +47,15 @@ try {
 
 $query = "UPDATE users SET first_name = '" . $data->first_name . "', last_name = '" .  $data->surname . "' where user_id = " . $data->id . "";
 $result = mysqli_query($GLOBALS["___mysqli_ston"],  $query ) or die( '<pre>' . ((is_object($GLOBALS["___mysqli_ston"])) ? mysqli_error($GLOBALS["___mysqli_ston"]) : (($___mysqli_res = mysqli_connect_error()) ? $___mysqli_res : false)) . '</pre>' );
+
+pendoTrackEvent( 'user_details_modified', dvwaCurrentUser(), 'dvwa', array(
+	'target_user_id'     => $data->id,
+	'first_name_changed' => !empty( $data->first_name ),
+	'surname_changed'    => !empty( $data->surname ),
+	'security_level'     => dvwaSecurityLevelGet(),
+	'requesting_user'    => dvwaCurrentUser(),
+	'update_success'     => ( $result !== false )
+) );
 
 print json_encode (array ("result" => "ok"));
 exit;
