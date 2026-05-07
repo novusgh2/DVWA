@@ -5,8 +5,8 @@
  * Sends track events to the Pendo data API via HTTP POST.
  */
 function pendoTrackEvent( $eventName, $visitorId = 'system', $accountId = 'system', $properties = array() ) {
-	$url = 'https://data.pendo.io/data/track';
-	$integrationKey = '408329c7-a27d-4f08-be05-cf94e8621968';
+	$url = 'https://data.pendo-dev.pendo-dev.com/data/track';
+	$integrationKey = '7a4db93c-dd14-4b45-8384-bddfe4e53a71';
 
 	$payload = json_encode( array(
 		'type'       => 'track',
