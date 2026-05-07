@@ -13,6 +13,8 @@ function xor_this($cleartext, $key) {
     return $outText;
 }
 
+require_once DVWA_WEB_PAGE_TO_ROOT . 'dvwa/includes/pendoTrack.inc.php';
+
 $key = "wachtwoord";
 
 $errors = "";
@@ -27,22 +29,38 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
 	try {
 		if (array_key_exists ('message', $_POST)) {
 			$message = $_POST['message'];
+			$direction = 'encode';
 			if (array_key_exists ('direction', $_POST) && $_POST['direction'] == "decode") {
 				$encoded = xor_this (base64_decode ($message), $key);
 				$encode_radio_selected = " ";
 				$decode_radio_selected = " checked='checked' ";
+				$direction = 'decode';
 			} else {
 				$encoded = base64_encode(xor_this ($message, $key));
 			}
+
+			pendoTrackEvent( 'cryptography_message_processed', dvwaCurrentUser(), 'dvwa', array(
+				'direction'         => $direction,
+				'message_length'    => strlen( $message ),
+				'encryption_method' => 'xor_base64',
+				'security_level'    => dvwaSecurityLevelGet()
+			) );
 		}
 		if (array_key_exists ('password', $_POST)) {
 			$password = $_POST['password'];
 			$decoded = xor_this (base64_decode ($password), $key);
-			if ($password == "Olifant") {
+			$login_success = ( $password == "Olifant" );
+			if ($login_success) {
 				$success = "Welcome back user";
 			} else {
 				$errors = "Login Failed";
 			}
+
+			pendoTrackEvent( 'cryptography_login_attempted', dvwaCurrentUser(), 'dvwa', array(
+				'login_success'   => $login_success,
+				'security_level'  => dvwaSecurityLevelGet(),
+				'password_length' => strlen( $password )
+			) );
 		}
 	} catch(Exception $e) {
 		$errors = $e->getMessage();
