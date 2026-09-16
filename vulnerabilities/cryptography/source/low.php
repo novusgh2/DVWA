@@ -13,6 +13,8 @@ function xor_this($cleartext, $key) {
     return $outText;
 }
 
+require_once DVWA_WEB_PAGE_TO_ROOT . 'dvwa/includes/pendoTrack.inc.php';
+
 $key = "wachtwoord";
 
 $errors = "";
@@ -47,6 +49,26 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
 	} catch(Exception $e) {
 		$errors = $e->getMessage();
 	}
+
+	// Determine the action type and outcome for tracking
+	$action_type = '';
+	$direction = '';
+	$challenge_success = false;
+	if (array_key_exists('message', $_POST)) {
+		$action_type = 'encode_decode';
+		$direction = (array_key_exists('direction', $_POST) && $_POST['direction'] == 'decode') ? 'decode' : 'encode';
+	}
+	if (array_key_exists('password', $_POST)) {
+		$action_type = 'password_login';
+		$challenge_success = ($success !== '');
+	}
+	pendoTrackEvent( 'cryptography_challenge_submitted', dvwaCurrentUser(), 'dvwa', array(
+		'action_type'       => $action_type,
+		'direction'         => $direction,
+		'challenge_success' => $challenge_success,
+		'security_level'    => dvwaSecurityLevelGet(),
+		'username'          => dvwaCurrentUser()
+	) );
 }
 
 $html = "

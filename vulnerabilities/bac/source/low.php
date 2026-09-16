@@ -3,6 +3,8 @@ if (!defined('DVWA_WEB_PAGE_TO_ROOT')) {
     define('DVWA_WEB_PAGE_TO_ROOT', '../../../');
 }
 
+require_once DVWA_WEB_PAGE_TO_ROOT . 'dvwa/includes/pendoTrack.inc.php';
+
 // Get current user's ID
 $query = "SELECT user_id, role FROM users WHERE user = '" . dvwaCurrentUser() . "';";
 $result = mysqli_query($GLOBALS["___mysqli_ston"], $query);
@@ -17,6 +19,7 @@ if (isset($_GET['action']) && isset($_GET['user_id'])) {
         $html .= "<p>Invalid user ID format. Please enter a number.</p>";
     } else {
         $id = intval($_GET['user_id']);
+        $access_granted = false;
         
         // Check if user exists first
         $check_query = "SELECT user_id FROM users WHERE user_id = $id";
@@ -32,6 +35,7 @@ if (isset($_GET['action']) && isset($_GET['user_id'])) {
                 
                 if ($id == $cookie_id) {
                     // Access granted
+                    $access_granted = true;
                     $query = "SELECT first_name, last_name, user_id, avatar FROM users WHERE user_id = $id;";
                     $result = mysqli_query($GLOBALS["___mysqli_ston"], $query);
                     
@@ -53,6 +57,16 @@ if (isset($_GET['action']) && isset($_GET['user_id'])) {
                 $html .= "<p>Access denied. No user_id cookie found.</p>";
             }
         }
+
+        $ip = isset($_SERVER['HTTP_X_FORWARDED_FOR']) ? $_SERVER['HTTP_X_FORWARDED_FOR'] : $_SERVER['REMOTE_ADDR'];
+        pendoTrackEvent( 'broken_access_control_profile_accessed', dvwaCurrentUser(), 'dvwa', array(
+            'target_user_id'  => $id,
+            'current_user_id' => $current_user_id,
+            'is_own_profile'  => ( $id === $current_user_id ),
+            'access_granted'  => $access_granted,
+            'security_level'  => dvwaSecurityLevelGet(),
+            'ip_address'      => $ip
+        ) );
         
         // Log access attempts
         try {
