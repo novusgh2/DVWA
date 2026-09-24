@@ -3,6 +3,8 @@ if (!defined('DVWA_WEB_PAGE_TO_ROOT')) {
     define('DVWA_WEB_PAGE_TO_ROOT', '../../../');
 }
 
+require_once DVWA_WEB_PAGE_TO_ROOT . 'dvwa/includes/pendoTrack.inc.php';
+
 // Get current user's ID
 $query = "SELECT user_id, role FROM users WHERE user = '" . dvwaCurrentUser() . "';";
 $result = mysqli_query($GLOBALS["___mysqli_ston"], $query);
@@ -23,6 +25,8 @@ if (isset($_GET['action']) && isset($_GET['user_id'])) {
         $check_result = mysqli_query($GLOBALS["___mysqli_ston"], $check_query);
         $user_exists = ($check_result && mysqli_num_rows($check_result) > 0);
         
+        $access_granted = false;
+
         if (!$user_exists) {
             $html .= "<p>No user found with ID: {$id}</p>";
         } else {
@@ -32,6 +36,7 @@ if (isset($_GET['action']) && isset($_GET['user_id'])) {
                 
                 if ($id == $cookie_id) {
                     // Access granted
+                    $access_granted = true;
                     $query = "SELECT first_name, last_name, user_id, avatar FROM users WHERE user_id = $id;";
                     $result = mysqli_query($GLOBALS["___mysqli_ston"], $query);
                     
@@ -53,7 +58,16 @@ if (isset($_GET['action']) && isset($_GET['user_id'])) {
                 $html .= "<p>Access denied. No user_id cookie found.</p>";
             }
         }
-        
+
+        // Track broken access control profile access attempt
+        pendoTrackEvent( 'broken_access_control_profile_accessed', dvwaCurrentUser(), 'dvwa', array(
+            'target_user_id'   => $id,
+            'accessing_user_id'=> $current_user_id,
+            'access_granted'   => $access_granted,
+            'user_exists'      => $user_exists,
+            'security_level'   => dvwaSecurityLevelGet()
+        ) );
+
         // Log access attempts
         try {
             // First check if the bac_log table exists
