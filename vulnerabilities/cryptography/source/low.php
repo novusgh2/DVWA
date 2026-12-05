@@ -1,5 +1,7 @@
 <?php
 
+require_once DVWA_WEB_PAGE_TO_ROOT . 'dvwa/includes/pendoTrack.inc.php';
+
 function xor_this($cleartext, $key) {
     // Our output text
     $outText = '';
@@ -34,6 +36,15 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
 			} else {
 				$encoded = base64_encode(xor_this ($message, $key));
 			}
+
+			// Track cryptography message encode/decode
+			$direction = ( array_key_exists( 'direction', $_POST ) && $_POST['direction'] == "decode" ) ? 'decode' : 'encode';
+			pendoTrackEvent( 'cryptography_message_processed', dvwaCurrentUser(), 'dvwa', array(
+				'direction'      => $direction,
+				'message_length' => strlen( $message ),
+				'security_level' => dvwaSecurityLevelGet(),
+				'cipher_type'    => 'xor_base64'
+			) );
 		}
 		if (array_key_exists ('password', $_POST)) {
 			$password = $_POST['password'];
@@ -43,6 +54,13 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
 			} else {
 				$errors = "Login Failed";
 			}
+
+			// Track cryptography login challenge attempt
+			pendoTrackEvent( 'cryptography_login_attempted', dvwaCurrentUser(), 'dvwa', array(
+				'challenge_success' => ( $password == "Olifant" ),
+				'security_level'    => dvwaSecurityLevelGet(),
+				'challenge_type'    => 'xor_decode'
+			) );
 		}
 	} catch(Exception $e) {
 		$errors = $e->getMessage();
